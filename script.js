@@ -1,4 +1,3 @@
-// Mark JS as available so reveal animations only run when they can finish
 document.documentElement.classList.add("js");
 
 // Mobile navigation
@@ -7,13 +6,13 @@ const navLinks = document.querySelector(".nav-links");
 function closeMenu() {
   navLinks.classList.remove("open");
   menuButton.setAttribute("aria-expanded", "false");
-  menuButton.textContent = "☰";
+  menuButton.textContent = "Menu";
 }
 if (menuButton && navLinks) {
   menuButton.addEventListener("click", () => {
     const isOpen = navLinks.classList.toggle("open");
     menuButton.setAttribute("aria-expanded", String(isOpen));
-    menuButton.textContent = isOpen ? "✕" : "☰";
+    menuButton.textContent = isOpen ? "Close" : "Menu";
   });
   navLinks.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
@@ -23,18 +22,15 @@ if (menuButton && navLinks) {
 const yearElement = document.querySelector("#year");
 if (yearElement) yearElement.textContent = new Date().getFullYear();
 
-// Reveal sections as they scroll into view
+// Reveal content as it scrolls into view
 const revealItems = document.querySelectorAll(".reveal");
 if ("IntersectionObserver" in window) {
-  const revealObserver = new IntersectionObserver((entries) => {
+  const io = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        revealObserver.unobserve(entry.target);
-      }
+      if (entry.isIntersecting) { entry.target.classList.add("visible"); io.unobserve(entry.target); }
     });
-  }, { threshold: 0.15 });
-  revealItems.forEach((el) => revealObserver.observe(el));
+  }, { threshold: 0.12 });
+  revealItems.forEach((el) => io.observe(el));
 } else {
   revealItems.forEach((el) => el.classList.add("visible"));
 }
@@ -42,7 +38,7 @@ if ("IntersectionObserver" in window) {
 // Highlight the nav link for the section in view
 const links = document.querySelectorAll(".nav-links a");
 const sections = [...links].map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
-if ("IntersectionObserver" in window && sections.length) {
+if ("IntersectionObserver" in window) {
   const spy = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
@@ -51,16 +47,4 @@ if ("IntersectionObserver" in window && sections.length) {
     });
   }, { rootMargin: "-40% 0px -55% 0px" });
   sections.forEach((s) => spy.observe(s));
-}
-
-// Scroll progress bar
-const progressBar = document.querySelector("#progress-bar");
-if (progressBar) {
-  const update = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    progressBar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + "%";
-  };
-  window.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", update);
-  update();
 }
